@@ -1,0 +1,25 @@
+name: metrika_project
+services:
+  airflow:
+    build: .
+    command: standalone
+    ports:
+      - "127.0.0.1:8085:8080"
+    environment:
+      AIRFLOW__CORE__LOAD_EXAMPLES: "false"
+      AIRFLOW__CORE__DAGS_ARE_PAUSED_AT_CREATION: "true"
+      AIRFLOW__CORE__DAGS_FOLDER: /project/dags
+      AIRFLOW__CORE__PARALLELISM: "1"
+      AIRFLOW__CORE__SIMPLE_AUTH_MANAGER_USERS: "admin:admin"
+      AIRFLOW__API__HOST: "0.0.0.0"
+      PYTHONPATH: /project
+      PYTHONDONTWRITEBYTECODE: "1"
+    volumes:
+      - airflow_state:/opt/airflow
+      - ./dags:/project/dags:ro
+      - ./metrika_analysis.py:/project/metrika_analysis.py:ro
+      - ./data:/project/data:ro
+      - ./database:/project/database
+      - ./results:/project/results
+volumes:
+  airflow_state:
